@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+>
+    <head>
+        <title>Title</title>
+        <!-- Required meta tags -->
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+        <!-- Bootstrap CSS -->
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
+              integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T"
+              crossorigin="anonymous">
+    </head>
+    <body class="container mt-4">
+        <h2>Game Items</h2>
+        <form method="get" class="row mb-3">
+            <div class="col">
+                <input type="text" name="keyword" class="form-control"
+                       placeholder="Search item..."
+                       th:value="${keyword}">
+            </div>
+            <div class="col">
+                <select name="rarityId" class="form-control">
+                    <option value="">All Rarity</option>
+                    <option th:each="r : ${rarities}"
+                            th:value="${r.id}"
+                            th:text="${r.name}"
+                            th:selected="${r.id == rarityId}">
+                    </option>
+                </select>
+            </div>
+            <div class="col">
+                <button class="btn btn-primary">Search</button>
+                <a href="/items/create" class="btn btn-success">+ Add</a>
+            </div>
+        </form>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Game</th>
+                    <th>Price</th>
+                    <th>Date</th>
+                    <th>Image</th>
+                    <th>Rarity</th>
+                    <th>Tradeable</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${items.content}">
+                    <td th:text="${item.id}"></td>
+                    <td th:text="${item.itemName}"></td>
+                    <td th:text="${item.gameTitle}"></td>
+                    <td th:text="${item.marketPrice}"></td>
+                    <td th:text="${item.dropDate}"></td>
+                    <td>
+                        <img th:if="${item.itemImage != null}"
+                             th:src="@{'/uploads/' + ${item.itemImage}}"
+                             width="80">
+                    </td>
+                    <td th:text="${item.rarity != null ? item.rarity.name : 'N/A'}"></td>
+                    <td th:text="${item.isTradeable}"></td>
+                    <td>
+                        <a th:href="@{/items/edit/{id}(id=${item.id})}"
+                           class="btn btn-warning btn-sm">Edit</a>
+                        <a th:href="@{/items/delete/{id}(id=${item.id})}"
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('Delete this item?')">Delete</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <nav>
+            <ul class="pagination">
+                <li class="page-item" th:if="${items.hasPrevious()}">
+                    <a class="page-link"
+                       th:href="@{/items(page=${items.number - 1}, keyword=${keyword}, rarityId=${rarityId})}">
+                        Previous
+                    </a>
+                </li>
+                <li class="page-item"
+                    th:each="i : ${#numbers.sequence(0, items.totalPages - 1)}"
+                    th:classappend="${i == items.number} ? 'active'">
+                    <a class="page-link"
+                       th:href="@{/items(page=${i}, keyword=${keyword}, rarityId=${rarityId})}"
+                       th:text="${i + 1}">
+                    </a>
+                </li>
+                <li class="page-item" th:if="${items.hasNext()}">
+                    <a class="page-link"
+                       th:href="@{/items(page=${items.number + 1}, keyword=${keyword}, rarityId=${rarityId})}">
+                        Next
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Optional JavaScript -->
+        <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+        <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
+                integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
+                crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"
+                integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+                crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"
+                integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
+                crossorigin="anonymous"></script>
+    </body>
+</html>
